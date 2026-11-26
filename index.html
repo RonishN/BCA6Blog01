@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A friendly, visual guide to Linux, Node.js, Nginx, PM2 and TLS — how each layer works and how they connect in a real deployment.">
+  <title>From Click to Cipher — Stack Atlas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-ne="मुख्य सामग्रीमा जानुहोस्">Skip to content</a>
+
+  <!-- Icon sprite -->
+  <svg class="icon-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="icon-linux" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3M13 15h4"/></symbol>
+    <symbol id="icon-node" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.6 20 7v10l-8 4.4L4 17V7z"/><path d="M8.2 9v5.8l3.8-2.6 3.8 2.6V9"/></symbol>
+    <symbol id="icon-nginx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 16.5v-9l8 9v-9"/></symbol>
+    <symbol id="icon-pm2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.6 9.2c-2.1 0-3.2 1.5-3.2 2.5s1.1 2.5 3.2 2.5c3 0 4.5-5 7.4-5 2.1 0 3.2 1.5 3.2 2.5s-1.1 2.5-3.2 2.5c-2.9 0-4.4-5-7.4-5z"/></symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10" width="15" height="10.5" rx="2.2"/><path d="M8.2 10V7.2a3.8 3.8 0 0 1 7.6 0V10"/><circle cx="12" cy="15.2" r="1.3"/></symbol>
+    <symbol id="icon-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/></symbol>
+    <symbol id="icon-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.4 4 5.5 4 9s-1.4 6.6-4 9c-2.6-2.4-4-5.5-4-9s1.4-6.6 4-9z"/></symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15.2A8.4 8.4 0 0 1 8.8 4 8.5 8.5 0 1 0 20 15.2z"/></symbol>
+    <symbol id="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+    <symbol id="icon-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2h5c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3z"/></symbol>
+    <symbol id="icon-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 21 19.5H3z"/><path d="M12 9.5v4.5M12 17h.01"/></symbol>
+    <symbol id="icon-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16.5 6.5 19 9M14 9l2.5 2.5"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="icon-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></symbol>
+    <symbol id="icon-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v6c0 4.4 3 7.7 7 9 4-1.3 7-4.6 7-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="icon-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
+    <symbol id="icon-rocket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15c-1 2-1 4-1 4s2 0 4-1"/><path d="M9 17c1-4 4-8 9-10 1 5-3 10-9 10z"/><path d="m14.5 8.5-3 3M14 4h5v5"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="Stack Atlas home">
+        <span class="brand-mark"><svg><use href="#icon-server"/></svg></span>
+        <span class="brand-name">Stack Atlas</span>
+      </a>
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
+        <a href="#who" data-ne="यो कसका लागि हो">Who is this for?</a>
+        <a href="#linux" data-ne="तहहरू">Components</a>
+        <a href="#connection" data-ne="सम्बन्ध">Connection</a>
+        <a href="#cheatsheet" data-ne="चिट शिट">Cheat sheet</a>
+      </nav>
+      <div class="header-actions">
+        <button id="langToggle" class="pill-btn" type="button" aria-label="Switch language to Nepali" data-ne-aria-label="भाषा अंग्रेजीमा बदल्नुहोस्">
+          <svg aria-hidden="true"><use href="#icon-globe"/></svg>
+          <span id="langLabel">नेपाली</span>
+        </button>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Switch to dark theme" aria-pressed="false" title="Toggle theme" data-ne-title="थिम बदल्नुहोस्">
+          <svg class="theme-icon-sun" aria-hidden="true"><use href="#icon-sun"/></svg>
+          <svg class="theme-icon-moon" aria-hidden="true"><use href="#icon-moon"/></svg>
+        </button>
+        <button id="menuToggle" class="icon-btn menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primary-nav" data-ne-aria-label="मेन्यु खोल्नुहोस्">
+          <svg aria-hidden="true"><use href="#icon-menu"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <span id="top" aria-hidden="true"></span>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow reveal" data-ne="डिप्लोयमेन्ट फिल्ड गाइड · २०२६ संस्करण">Deployment field guide · 2026 edition</p>
+        <h1 id="hero-title" class="reveal"><span class="gradient-text" data-ne="क्लिकबाट साइफरसम्म: लिनक्स, नोड.जेएस, एन्जिन्क्स, पीएम२ र TLS कसरी सँगै काम गर्छन्">From click to cipher: how Linux, Node.js, Nginx, PM2 &amp; TLS work together</span></h1>
+        <p class="hero-lead reveal" data-ne="आधुनिक वेब एप्पहरूको पछाडि रहेको स्ट्याकको मैत्रीपूर्ण, दृश्यात्मक भ्रमण — एक-एक तह गरेर, त्यसपछि सबै सँगै।">A friendly, visual walkthrough of the stack behind almost every modern web app — one layer at a time, then all together.</p>
+        <div class="hero-meta reveal">
+          <span class="meta-chip"><svg aria-hidden="true"><use href="#icon-clock"/></svg><span data-ne="१२ मिनेट पढाइ">12 min read</span></span>
+          <span class="meta-chip"><svg aria-hidden="true"><use href="#icon-book"/></svg><span data-ne="शुरुआतीका लागि सजिलो">Beginner friendly</span></span>
+          <span class="meta-chip"><svg aria-hidden="true"><use href="#icon-shield"/></svg><span data-ne="नोभेम्बर २०२६ मा अद्यावधिक">Updated Nov 2026</span></span>
+        </div>
+        <div class="hero-actions reveal">
+          <a class="btn btn-primary" href="#who"><span data-ne="पढ्न सुरु गर्नुहोस्">Start reading</span><span aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost" href="#flow"><span data-ne="अनुरोधको बहाव हेर्नुहोस्">See the request flow</span></a>
+        </div>
+        <p class="hero-note reveal"><svg aria-hidden="true"><use href="#icon-bulb"/></svg><span data-ne="सिसएडमिनको पूर्व अनुभव आवश्यक छैन। हरेक शब्द पहिलो पटक आउँदा परिभाषित गरिन्छ।">No prior sysadmin experience needed. We define every term the first time it appears.</span></p>
+      </div>
+      <div class="hero-visual reveal" aria-label="The five layers of the stack, from Linux at the bottom to encryption at the top">
+        <div class="visual-card">
+          <div class="visual-stack">
+            <div class="visual-layer l-tls" style="--i:0"><span class="layer-icon"><svg aria-hidden="true"><use href="#icon-lock"/></svg></span><span><strong data-ne="TLS / SSL">TLS / SSL</strong><small data-ne="सुरक्षित खाम">The sealed envelope</small></span></div>
+            <div class="visual-layer l-nginx" style="--i:1"><span class="layer-icon"><svg aria-hidden="true"><use href="#icon-nginx"/></svg></span><span><strong>Nginx</strong><small data-ne="अगाडिको ढोका">The front door</small></span></div>
+            <div class="visual-layer l-node" style="--i:2"><span class="layer-icon"><svg aria-hidden="true"><use href="#icon-node"/></svg></span><span><strong>Node.js</strong><small data-ne="एप्लिकेसन">The application</small></span></div>
+            <div class="visual-layer l-pm2" style="--i:3"><span class="layer-icon"><svg aria-hidden="true"><use href="#icon-pm2"/></svg></span><span><strong>PM2</strong><small data-ne="संरक्षक">The guardian</small></span></div>
+            <div class="visual-layer l-linux" style="--i:4"><span class="layer-icon"><svg aria-hidden="true"><use href="#icon-linux"/></svg></span><span><strong>Linux</strong><small data-ne="जग">The foundation</small></span></div>
+          </div>
+          <div class="visual-chip" aria-hidden="true"><span class="chip-dot"></span><span data-ne="HTTPS अनुरोध">HTTPS request</span></div>
+        </div>
+      </div>
+    </section>
+    <div class="content-shell">
+      <aside class="toc" aria-label="Table of contents">
+        <p class="toc-title"><svg aria-hidden="true"><use href="#icon-book"/></svg><span data-ne="यस गाइडमा">In this guide</span></p>
+        <p class="toc-hint" data-ne="तहहरू बीच जान यी लिङ्क प्रयोग गर्नुहोस्।">Use the links to jump between layers.</p>
+        <ol>
+          <li><a href="#who" data-ne="यो कसका लागि हो?">Who is this for?</a></li>
+          <li><a href="#linux" data-ne="०१ · लिनक्स — जग">01 · Linux — foundation</a></li>
+          <li><a href="#nodejs" data-ne="०२ · नोड.जेएस — रनटाइम">02 · Node.js — runtime</a></li>
+          <li><a href="#nginx" data-ne="०३ · एन्जिन्क्स — अगाडिको ढोका">03 · Nginx — front door</a></li>
+          <li><a href="#pm2" data-ne="०४ · पीएम२ — संरक्षक">04 · PM2 — guardian</a></li>
+          <li><a href="#encryption" data-ne="०५ · इन्क्रिप्शन — बन्द खाम">05 · Encryption — sealed envelope</a></li>
+          <li><a href="#connection" data-ne="सबै कसरी जोडिन्छन्">How it all connects</a></li>
+          <li><a href="#lab" data-ne="आफैं बनाउनुहोस् (कोड ल्याब)">Build it yourself (code lab)</a></li>
+          <li><a href="#advanced" data-ne="जब केहि बिग्रिन्छ">When things go wrong</a></li>
+          <li><a href="#cheatsheet" data-ne="चिट शिट">Cheat sheet</a></li>
+        </ol>
+      </aside>
+
+      <div class="article-body">
+        <section class="intro-section reveal" id="who" data-section-id="who">
+          <div class="section-head">
+            <p class="section-kicker" data-ne="सुरु गर्नुअघि">Before we begin</p>
+            <h2 data-ne="यो कसका लागि हो?">Who is this for?</h2>
+            <p class="section-lead" data-ne="ब्राउजरमा Enter थिचेपछि वास्तवमा के हुन्छ भनेर कहिल्यै सोच्नुभएको छ भने, तपाईं सही ठाउँमा हुनुहुन्छ।">If you have ever wondered what actually happens after you hit Enter in a browser, you are in the right place.</p>
+          </div>
+          <div class="persona-grid">
+            <article class="persona"><span class="persona-icon"><svg aria-hidden="true"><use href="#icon-user"/></svg></span><h3 data-ne="जिज्ञासु शुरुआतीहरू">Curious beginners</h3><p data-ne="तपाईंलाई HTML थाहा छ, तर सर्भरको पक्ष अझै जादू जस्तो लाग्छ।">You know HTML, but the server side still feels like magic.</p></article>
+            <article class="persona"><span class="persona-icon"><svg aria-hidden="true"><use href="#icon-rocket"/></svg></span><h3 data-ne="फ्रन्टएन्ड डेभलपर्स">Frontend developers</h3><p data-ne="तपाईंले UI बनाउनुभयो। अब डरबिना डिप्लोय गर्न चाहनुहुन्छ।">You built the UI. Now you want to ship it without fear.</p></article>
+            <article class="persona"><span class="persona-icon"><svg aria-hidden="true"><use href="#icon-server"/></svg></span><h3 data-ne="भविष्यका DevOps इन्जिनियरहरू">Future DevOps engineers</h3><p data-ne="तपाईं कपी गर्ने कमान्डहरूको पछाडिको 'किन' जान्न चाहनुहुन्छ।">You want the 'why' behind the commands you copy.</p></article>
+            <article class="persona"><span class="persona-icon"><svg aria-hidden="true"><use href="#icon-shield"/></svg></span><h3 data-ne="टिम लिड र फाउन्डरहरू">Team leads &amp; founders</h3><p data-ne="राम्रो प्रश्न सोध्न तपाईंलाई मानसिक ढाँचा चाहिन्छ।">You need a mental model to ask better questions.</p></article>
+          </div>
+          <div class="callout tldr reveal">
+            <span class="callout-icon"><svg aria-hidden="true"><use href="#icon-bulb"/></svg></span>
+            <div><strong data-ne="छोटोमा — एक वाक्यको संस्करण">TL;DR — the one-sentence version</strong><p data-ne="लिनक्सले मेसिन चलाउँछ, नोड.जेएसले तपाईंको एप चलाउँछ, एन्जिन्क्सले इन्टरनेटलाई स्वागत गर्छ, पीएम२ले नोड.जेएसलाई जीवित राख्छ, र TLS ले साधारण HTTP लाई निजी HTTPS मा बदल्छ।">Linux runs the machine, Node.js runs your app, Nginx greets the internet, PM2 keeps Node.js alive, and TLS turns plain HTTP into private HTTPS.</p></div>
+          </div>
+        </section>
+
+        <section class="component reveal" id="linux" data-section-id="linux">
+          <div class="component-header">
+            <span class="component-icon l-linux"><svg aria-hidden="true"><use href="#icon-linux"/></svg></span>
+            <div><p class="section-kicker"><span data-ne="०१">01</span> / <span data-ne="जग">FOUNDATION</span></p><h2 data-ne="लिनक्स — अपरेटिङ सिस्टमको जग">Linux — the operating system foundation</h2><p class="section-lead" data-ne="धातुको थुप्रोलाई सफ्टवेयर चलाउन सक्ने चीजमा बदल्ने शान्त तह।">The quiet layer that turns a pile of metal into something that can run software.</p></div>
+          </div>
+          <div class="concept-grid">
+            <article class="concept-card"><p class="concept-label" data-ne="सरल भाषामा उपमा">Plain-English analogy</p><p data-ne="लिनक्सलाई भवनजस्तै सोच्नुहोस्: बिजुली, तल्ला, ढोका र सुरक्षागार्ड। तपाईंको एप भाडामा बस्ने एक भाडादार मात्र हो।">Think of Linux as the building itself: electricity, floors, doors, and security guards. Your app is just one tenant.</p></article>
+            <article class="concept-card"><p class="concept-label" data-ne="यसले समाधान गर्ने समस्या">Problem it solves</p><p data-ne="OS बिना कोडसँग मेमोरी, फाइल, नेटवर्क सकेट वा CPU समय हुँदैन। लिनक्सले यी सबै न्यायपूर्वक बाँड्छ र अलग राख्छ।">Without an OS, code has no memory, files, network sockets, or CPU time. Linux allocates all of them fairly and keeps them isolated.</p></article>
+            <article class="concept-card"><p class="concept-label" data-ne="कहाँ बस्छ">Where it sits</p><p data-ne="स्ट्याकको सबैभन्दा तल। माथिको सबै कुरा — नोड.जेएस, एन्जिन्क्स, पीएम२, TLS प्रमाणपत्र — लिनक्समा चलिरहेको प्रक्रिया मात्र हो।">Bottom of the stack. Everything above it — Node.js, Nginx, PM2, TLS certificates — is just a process running on Linux.</p></article>
+          </div>
+          <div class="callout story reveal"><span class="callout-icon"><svg aria-hidden="true"><use href="#icon-user"/></svg></span><div><strong data-ne="वास्तविक कथा">Real-world story</strong><p data-ne="बिहान २ बजे ट्राफिक बढ्छ। लिनक्सको शेड्युलरले एन्जिन्क्सलाई बढी CPU दिन्छ, मेमोरी नियन्त्रणमा राख्छ, र सबै कुरा लग गर्छ ताकि तपाईं कफी खाँदै अनुसन्धान गर्न सक्नुहुन्छ।">At 2 a.m., a traffic spike hits. Linux's scheduler gives Nginx more CPU, keeps memory under control, and logs everything so you can investigate over coffee.</p></div></div>
+          <div class="diagram" role="img" aria-label="Linux layer diagram: hardware to kernel to processes to your app" data-ne-aria-label="लिनक्स तहको चित्र: हार्डवेयरदेखि कर्नेल, प्रक्रिया र तपाईंको एपसम्म">
+            <div class="diagram-row"><span class="diagram-node" data-ne="हार्डवेयर (CPU, RAM, डिस्क)">Hardware (CPU, RAM, disk)</span><span class="diagram-arrow">→</span><span class="diagram-node" data-ne="लिनक्स कर्नेल">Linux kernel</span><span class="diagram-arrow">→</span><span class="diagram-node" data-ne="प्रक्रिया, फाइल, नेटवर्क">Processes, files, network</span><span class="diagram-arrow">→</span><span class="diagram-node accent" data-ne="तपाईंको एप + एन्जिन्क्स + पीएम२">Your app + Nginx + PM2</span></div>
+            <p class="diagram-caption" data-ne="लिनक्स भन्दा माथिको सबै कुरा यसैको प्रक्रिया हो।">Everything above Linux is a process on Linux.</p>
+          </div>
+          <div class="callout takeaway"><span class="callout-icon"><svg aria-hidden="true"><use href="#icon-key"/></svg></span><div><strong data-ne="मुख्य कुरा">Key takeaway</strong><p data-ne="लिनक्स 'केवल सर्भर OS' होइन — यो तपाईंको सम्पूर्ण स्ट्याक चल्ने सम्झौता हो।">Linux is not just a server OS — it is the contract your entire stack runs on.</p></div></div>
+        </section>
+
+        <section class="component reveal" id="nodejs" data-section-id="nodejs">
+          <div class="component-header">
+            <span class="component-icon l-node"><svg aria-hidden="true"><use href="#icon-node"/></svg></span>
+            <div><p class="section-kicker"><span data-ne="०२">02</span> / <span data-ne="रनटाइम">RUNTIME</span></p><h2 data-ne="नोड.जेएस — जाभास्क्रिप्ट बोल्ने रनटाइम">Node.js — the runtime that speaks JavaScript</h2><p class="section-lead" data-ne="यसले जाभास्क्रिप्टलाई ब्राउजरबाहिर ल्याएर फाइल, नेटवर्क र सर्भरको पहुँच दिन्छ।">It takes JavaScript out of the browser and gives it access to files, networks, and servers.</p></div>
+          </div>
+          <div class="concept-grid">
+            <article class="concept-card"><p class="concept-label" data-ne="सरल भाषामा उपमा">Plain-English analogy</p><p data-ne="जाभास्क्रिप्ट शेफ हो भने नोड.जेएस भान्सा हो: ओभन, चक्कु र अर्डर लिने फोन।">If JavaScript is the chef, Node.js is the kitchen: ovens, knives, and a phone for taking orders.</p></article>
+            <article class="concept-card"><p class="concept-label" data-ne="यसले समाधान गर्ने समस्या">Problem it solves</p><p data-ne="ब्राउजरले फाइलसिस्टम जानाजानी लुकाउँछ। नोड.जेएसले सुरक्षित रूपमा खोल्छ, ताकि एउटै भाषाले API, ब्याकग्राउन्ड जब र CLI चलाउन सकोस्।">Browsers deliberately hide the filesystem. Node.js opens it safely so the same language can power APIs, background jobs, and CLIs.</p></article>
+            <article class="concept-card"><p class="concept-label" data-ne="कहाँ बस्छ">Where it sits</p><p data-ne="लिनक्स माथि, एन्जिन्क्स पछाडि। यसले लोकल पोर्ट (प्रायः ३०००) मा सुन्छ र JSON, HTML वा WebSocket ट्राफिकको जवाफ दिन्छ।">Above Linux, behind Nginx. It listens on a local port (often 3000) and answers JSON, HTML, or WebSocket traffic.</p></article>
+          </div>
+          <div class="callout story reveal"><span class="callout-icon"><svg aria-hidden="true"><use href="#icon-user"/></svg></span><div><strong data-ne="वास्तविक कथा">Real-world story</strong><p data-ne="फ्रन्टएन्डले पहिले नै जानेको जाभास्क्रिप्ट प्रयोग गरेर एक हप्तामा API डिप्लोय गर्छ — कुनै नयाँ भाषा छैन, कुनै कन्टेक्स्ट स्विच छैन।">A product team ships an API in a week using the same JavaScript their frontend already knows — no context switch, no second language.</p></div></div>
+          <div class="diagram" role="img" aria-label="Node.js diagram: client to process to event loop to files, database and APIs" data-ne-aria-label="नोड.जेएस चित्र: क्लाइन्टदेखि प्रक्रिया, इभेन्ट लूप, फाइल, डेटाबेस र APIसम्म">
+            <div class="diagram-row"><span class="diagram-node" data-ne="ब्राउजर / क्लाइन्ट">Browser / client</span><span class="diagram-arrow">→</span><span class="diagram-node" data-ne="नोड.जेएस प्रक्रिया">Node.js process</span><span class="diagram-arrow">→</span><span class="diagram-node" data-ne="इभेन्ट लूप + लाइब्रेरी">Event loop + libs</span><span class="diagram-arrow">→</span><span class="diagram-node accent" data-ne="फाइल · डेटाबेस · API">Files · DB · APIs</span></div>
+            <p class="diagram-caption" data-ne="एउटै भाषा, ब्राउजरभन्दा बाहिर।">One language, beyond the browser.</p>
+          </div>
+          <div class="callout takeaway"><span class="callout-icon"><svg aria-hidden="true"><use href="#icon-key"/></svg></span><div><strong data-ne="मुख्य कुरा">Key takeaway</strong><p data-ne="नोड.जेएसले जाभास्क्रिप्टलाई पेज स्क्रिप्टबाट सर्भर भाषामा बदल्छ — यति मात्र, बढी होइन।">Node.js turns JavaScript from a page script into a server language — nothing more, nothing less.</p></div></div>
+        </section>
+        <section class="component reveal" id="nginx" data-section-id="nginx">
+          <div class="component-header">
+            <span class="component-icon l-nginx"><svg aria-hidden="true"><use href="#icon-nginx"/></svg></span>
+            <div><p class="section-kicker"><span data-ne="०३">03</span> / <span data-ne="अगाडिको ढोका">FRONT DOOR</span></p><h2 data-ne="एन्जिन्क्स — रिभर्स प्रोक्सी र वेब सर्भर">Nginx — the reverse proxy &amp; web server</h2><p class="section-lead" data-ne="हरिएक आगन्तुकलाई स्वागत गर्ने, स्थिर फाइल दिने र कसले तपाईंको एपसँग कुरा गर्ने भनेर निर्णय गर्ने शान्त रिसेप्शनिस्ट।">The calm receptionist that greets every visitor, serves static files, and decides who gets to talk to your app.</p></div>
+          </div>
+          <div class="concept-grid">
+            <article class="concept-card"><p class="concept-label" data-ne="सरल भाषामा उपमा">Plain-English analogy</p><p data-ne="एन्जिन्क्स कार्यालयको फ्रन्ट डेस्क हो। आगन्तुकहरू भान्सामा घुम्दैनन्; रिसेप्शनिस्टले मार्गदर्शन गर्छ।">Nginx is the front desk of an office. Visitors never wander into the kitchen; the receptionist routes them.</p></article>
+            <article class="concept-card"><p class="concept-label" data-ne="यसले समाधान गर्ने समस्या">Problem it solves</p><p data-ne="नोड.जेएस लजिकमा राम्रो छ, हजारौं निष्क्रिय कनेक्सन वा ठूला स्थिर फाइल दिनमा होइन। एन्जिन्क्सले यो सस्तोमा गर्छ र नोड.जेएसलाई जोगाउँछ।">Node.js is great at logic, not at serving thousands of idle keep-alive connections or huge static files. Nginx handles that cheaper and shields Node.js.</p></article>
+            <article class="concept-card"><p class="concept-label" data-ne="कहाँ बस्छ">Where it sits</p><p data-ne="पोर्ट ८०/४४३ मा सार्वजनिक किनारा। यसले TLS टर्मिनेट गर्छ र अनुरोध १२७.०.०.१:३००० मा फर्वार्ड गर्छ।">Public-facing edge on ports 80/443. It terminates TLS and forwards requests to 127.0.0.1:3000.</p></article>
+          </div>
+          <div class="callout story reveal"><span class="callout-icon"><svg aria-hidden="true"><use href="#icon-user"/></svg></span><div><strong data-ne="वास्तविक कथा">Real-world story</strong><p data-ne="मार्केटिङ अभियानले ५०,००० आगन्तुक पठाउँछ। एन्जिन्क्सले लोगो र CSS तुरुन्त दिन्छ र API कल मात्र नोड.जेएसमा पठाउँछ — एपलाई पसिना आउँदैन।">A marketing campaign sends 50,000 visitors. Nginx serves the logo and CSS instantly and only passes API calls to Node.js — the app never breaks a sweat.</p></div></div>
+          <div class="diagram" role="img" aria-label="Nginx diagram: internet to Nginx, serving static files or proxying to Node.js" data-ne-aria-label="एन्जिन्क्स चित्र: इन्टरनेटदेखि एन्जिन्क्स, स्थिर फाइल र नोड.जेएसमा प्रोक्सी">
+            <div class="diagram-row"><span class="diagram-node" data-ne="इन्टरनेट">Internet</span><span class="diagram-arrow">→</span><span class="diagram-node" data-ne="एन्जिन्क्स :४४३">Nginx :443</span><span class="diagram-arrow">→</span><span class="diagram-node" data-ne="स्थिर फाइलहरू">Static files</span><span class="diagram-arrow">+</span><span class="diagram-node accent" data-ne="नोड.जेएस :३०००">Node.js :3000</span></div>
+            <p class="diagram-caption" data-ne=" एउटा ढोका, दुई बाटो।">One door, two routes.</p>
+          </div>
+          <div class="callout takeaway"><span class="callout-icon"><svg aria-hidden="true"><use href="#icon-key"/></svg></span><div><strong data-ne="मुख्य कुरा">Key takeaway</strong><p data-ne="एन्जिन्क्स अगाडि राख्नुहोस्। इन्टरनेटले सबैभन्दा पहिले तपाईंको एपलाई छुनु हुँदैन।">Put Nginx in front. Your app should never be the first thing the internet touches.</p></div></div>
+        </section>
+
+        <section class="component reveal" id="pm2" data-section-id="pm2">
+          <div class="component-header">
+            <span class="component-icon l-pm2"><svg aria-hidden="true"><use href="#icon-pm2"/></svg></span>
+            <div><p class="section-kicker"><span data-ne="०४">04</span> / <span data-ne="प्रक्रिया संरक्षक">PROCESS GUARDIAN</span></p><h2 data-ne="पीएम२ — आँख नझम्काउने प्रक्रिया व्यवस्थापक">PM2 — the process manager that never blinks</h2><p class="section-lead" data-ne="यसले तपाईंको नोड.जेएस एप चलिराख्छ, क्र्यासपछि रिस्टार्ट गर्छ, र अनुरोध नछोडिकै रिलोड गर्छ।">It keeps your Node.js app running, restarts it after crashes, and reloads it without dropping requests.</p></div>
+          </div>
+          <div class="concept-grid">
+            <article class="concept-card"><p class="concept-label" data-ne="सरल भाषामा उपमा">Plain-English analogy</p><p data-ne="पीएम२ भवनमै बस्ने साइट म्यानेजर हो। शेफ बेहोस भए तुरुन्त अर्को शेफ बोलाउँछ।">PM2 is the site manager who lives in the building. If the chef faints, they instantly call another chef.</p></article>
+            <article class="concept-card"><p class="concept-label" data-ne="यसले समाधान गर्ने समस्या">Problem it solves</p><p data-ne="साधारण <code>node app.js</code> टर्मिनल बन्द हुँदा वा क्र्यास हुँदा मर्छ। पीएम२ले डेमन बनाउँछ, मेमोरी हेर्छ, कोरहरू क्लस्टर गर्छ, र रिबुटपछि पनि बाँच्छ।" data-ne-html="साधारण <code>node app.js</code> टर्मिनल बन्द हुँदा वा क्र्यास हुँदा मर्छ। पीएम२ले डेमन बनाउँछ, मेमोरी हेर्छ, कोरहरू क्लस्टर गर्छ, र रिबुटपछि पनि बाँच्छ।">A plain <code>node app.js</code> dies when the terminal closes or the process crashes. PM2 daemonizes it, watches memory, clusters cores, and survives reboots.</p></article>
+            <article class="concept-card"><p class="concept-label" data-ne="कहाँ बस्छ">Where it sits</p><p data-ne="नोड.जेएसको छेउमा, लिनक्सभन्दा एक तह माथि। एन्जिन्क्स पीएम२ले जीवित राखेको पोर्टसँग कुरा गर्छ।">Next to Node.js, one level above Linux. Nginx talks to the port PM2 keeps alive.</p></article>
+          </div>
+          <div class="callout story reveal"><span class="callout-icon"><svg aria-hidden="true"><use href="#icon-user"/></svg></span><div><strong data-ne="वास्तविक कथा">Real-world story</strong><p data-ne="शुक्रबार ६ बजे बग पुश गर्नुहुन्छ। एप दुई पटक क्र्यास हुन्छ। पीएम२ले मिलिसेकेन्डमा रिस्टार्ट गर्छ र सफा लगसँग सूचना दिन्छ — प्रयोगकर्ताले केवल एक झलक मात्र देख्छन्।">You push a bug at Friday 6 p.m. The app crashes twice. PM2 restarts it in milliseconds and pages you with a clean log — users only see a blink.</p></div></div>
+          <div class="diagram" role="img" aria-label="PM2 diagram: daemon supervising two workers with restart, logs and clustering" data-ne-aria-label="पीएम२ चित्र: डेमनले दुई वर्करको निरीक्षण गर्दै रिस्टार्ट, लग र क्लस्टर व्यवस्थापन गर्छ">
+            <div class="diagram-row"><span class="diagram-node" data-ne="पीएम२ डेमन">PM2 daemon</span><span class="diagram-arrow">→</span><span class="diagram-node" data-ne="वर्कर १">Worker 1</span><span class="diagram-arrow">+</span><span class="diagram-node" data-ne="वर्कर २">Worker 2</span><span class="diagram-arrow">→</span><span class="diagram-node accent" data-ne="स्वतः रिस्टार्ट · लग · क्लस्टर">Auto restart · Logs · Cluster</span></div>
+            <p class="diagram-caption" data-ne="एउटा बिग्रिए पनि अर्को बाँकी।">If one falls, another is still there.</p>
+          </div>
+          <div class="callout takeaway"><span class="callout-icon"><svg aria-hidden="true"><use href="#icon-key"/></svg></span><div><strong data-ne="मुख्य कुरा">Key takeaway</strong><p data-ne="पीएम२ले कोड सही बनाउँदैन — यसले डाउनटाइम छोटो बनाउँछ।">PM2 does not make code correct — it makes downtime short.</p></div></div>
+        </section>
+
+        <section class="component reveal" id="encryption" data-section-id="encryption">
+          <div class="component-header">
+            <span class="component-icon l-tls"><svg aria-hidden="true"><use href="#icon-lock"/></svg></span>
+            <div><p class="section-kicker"><span data-ne="०५">05</span> / <span data-ne="विश्वासको तह">TRUST LAYER</span></p><h2 data-ne="इन्क्रिप्शन (TLS/SSL) — बन्द खाम">Encryption (TLS/SSL) — the sealed envelope</h2><p class="section-lead" data-ne="TLS ले पढ्न सकिने HTTP ट्राफिकलाई आगन्तुक र सर्भरबीचको निजी कुराकानीमा बदल्छ।">TLS turns readable HTTP traffic into a private conversation between your visitor and your server.</p></div>
+          </div>
+          <div class="concept-grid">
+            <article class="concept-card"><p class="concept-label" data-ne="सरल भाषामा उपमा">Plain-English analogy</p><p data-ne="HTTP पोस्टकार्ड हो; TLS ले यसलाई ताल्चा लागेको खाममा राख्छ र ढोकामा प्रापकको परिचय जाँच गर्छ।">HTTP is a postcard; TLS puts it in a locked envelope and verifies the recipient's ID at the door.</p></article>
+            <article class="concept-card"><p class="concept-label" data-ne="यसले समाधान गर्ने समस्या">Problem it solves</p><p data-ne="TLS बिना पासवर्ड, कुकी र कार्ड नम्बर साधारण पाठमा यात्रा गर्छ। नेटवर्कमा कोही पनि पढ्न वा बदल्न सक्छ। ब्राउजरले अब HTTP लाई 'असुरक्षित' भनेर चिन्ह लगाउँछ।">Without TLS, passwords, cookies, and card numbers travel in plain text. Anyone on the network can read or change them. Browsers now flag HTTP as 'Not secure'.</p></article>
+            <article class="concept-card"><p class="concept-label" data-ne="कहाँ बस्छ">Where it sits</p><p data-ne="सबैभन्दा बाहिर, एन्जिन्क्सअघि। TLS प्रायः Let’s Encrypt को प्रमाणपत्र प्रयोग गरेर एन्जिन्क्समा टर्मिनेट हुन्छ।">At the very edge, before Nginx. TLS is usually terminated by Nginx using a certificate from Let's Encrypt.</p></article>
+          </div>
+          <div class="callout story reveal"><span class="callout-icon"><svg aria-hidden="true"><use href="#icon-user"/></svg></span><div><strong data-ne="वास्तविक कथा">Real-world story</strong><p data-ne="ग्राहक क्याफे Wi-Fi मा भुक्तानी गर्छ। TLS ले उही नेटवर्कको अचानक व्यक्तिले केवल गुजमुज्ज बाइट्स मात्र देखोस् भन्ने सुनिश्चित गर्छ — कार्ड नम्बर होइन।">A customer pays from a café Wi-Fi. TLS ensures the stranger on the same network sees only scrambled bytes — not the card number.</p></div></div>
+          <div class="diagram" role="img" aria-label="TLS diagram: browser to handshake to encrypted tunnel to Nginx and Node.js" data-ne-aria-label="TLS चित्र: ब्राउजरदेखि ह्यान्डशेक, इन्क्रिप्टेड सुरुङ र एन्जिन्क्स/नोड.जेएससम्म">
+            <div class="diagram-row"><span class="diagram-node" data-ne="ब्राउजर">Browser</span><span class="diagram-arrow">→</span><span class="diagram-node" data-ne="TLS ह्यान्डशेक">TLS handshake</span><span class="diagram-arrow">→</span><span class="diagram-node" data-ne="इन्क्रिप्टेड सुरुङ">Encrypted tunnel</span><span class="diagram-arrow">→</span><span class="diagram-node accent">Nginx / Node.js</span></div>
+            <p class="diagram-caption" data-ne="बाहिर अँध्यारो, भित्र स्पष्ट।">Scrambled outside, clear inside.</p>
+          </div>
+          <div class="callout warning"><span class="callout-icon"><svg aria-hidden="true"><use href="#icon-warning"/></svg></span><div><strong data-ne="SSL र TLS — नामको भ्रम">SSL vs TLS — a naming note</strong><p data-ne="SSL पुरानो नाम हो; TLS आधुनिक प्रोटोकल हो। मानिसहरूले 'SSL प्रमाणपत्र' भन्दा प्रायः TLS प्रमाणपत्र नै बुझाउँछन्।">SSL is the old name; TLS is the modern protocol. When people say 'SSL certificate,' they usually mean a TLS certificate.</p></div></div>
+          <div class="callout takeaway"><span class="callout-icon"><svg aria-hidden="true"><use href="#icon-key"/></svg></span><div><strong data-ne="मुख्य कुरा">Key takeaway</strong><p data-ne="HTTPS अतिरिक्त फिचर होइन। आधुनिक वेबमा प्रवेश गर्ने मूल्य हो।">HTTPS is not an extra feature. It is the price of entry on the modern web.</p></div></div>
+        </section>
+        <section class="connection reveal" id="connection" data-section-id="connection">
+          <div class="section-head">
+            <p class="section-kicker" data-ne="समग्र चित्र">The big picture</p>
+            <h2 data-ne="सबै कसरी जोडिन्छन्: एउटा अनुरोध, छ वटा ठाउँ">How it all connects: one request, six stops</h2>
+            <p class="section-lead" data-ne="काठमाडौंको ल्यापटपबाट सुरु भएर JSON जवाफ फर्किन्सम्म एउटा क्लिकको यात्रा पछ्याउनुहोस्।">Follow a single click from a laptop in Kathmandu to a JSON response and back again.</p>
+          </div>
+
+          <div class="flow-panel" id="flow-panel">
+            <div class="flow-toolbar">
+              <span class="live-badge"><span class="pulse" aria-hidden="true"></span><span data-ne="जीवित अनुरोध प्रवाह">Live request flow</span></span>
+              <button class="soft-btn" id="replayFlow" type="button" aria-label="Send a request through the stack again" data-ne-aria-label="स्ट्याकबाट अनुरोध फेरि पठाउनुहोस्"><svg aria-hidden="true"><use href="#icon-rocket"/></svg><span data-ne="अनुरोध फेरि चलाउनुहोस्">Replay request</span></button>
+            </div>
+            <div class="flow-stage" id="flowStage">
+              <div class="flow-line" aria-hidden="true"></div>
+              <div class="packet" id="packet" aria-hidden="true"><span class="chip-dot"></span><span data-ne="HTTPS">HTTPS</span></div>
+              <ol class="flow-nodes">
+                <li class="flow-node" data-step="0" data-status-en="You type https://example.com/api. The browser opens a connection and asks the server to prove who it is." data-status-ne="तपाईंले https://example.com/api टाइप गर्नुहुन्छ। ब्राउजरले कनेक्सन खोल्छ र सर्भरलाई परिचय प्रमाणित गर्न भन्छ।"><span class="node-icon"><svg aria-hidden="true"><use href="#icon-user"/></svg></span><span class="node-label" data-ne="तपाईं">You</span><span class="node-sub" data-ne="ब्राउजर">Browser</span></li>
+                <li class="flow-node" data-step="1" data-status-en="TLS handshake: the server shows its certificate, both sides agree on a shared secret, and the conversation becomes private." data-status-ne="TLS ह्यान्डशेक: सर्भरले प्रमाणपत्र देखाउँछ, दुवै पक्ष साझा गोप्य कुञ्जीमा सहमत हुन्छन् र कुराकानी निजी हुन्छ।"><span class="node-icon"><svg aria-hidden="true"><use href="#icon-lock"/></svg></span><span class="node-label">TLS</span><span class="node-sub" data-ne="ह्यान्डशेक">Handshake</span></li>
+                <li class="flow-node" data-step="2" data-status-en="Nginx decrypts the request, serves static files itself, and forwards API calls to 127.0.0.1:3000." data-status-ne="एन्जिन्क्सले अनुरोध डिक्रिप्ट गर्छ, स्थिर फाइल आफैं दिन्छ र API कल १२७.०.०.१:३००० मा फर्वार्ड गर्छ।"><span class="node-icon"><svg aria-hidden="true"><use href="#icon-nginx"/></svg></span><span class="node-label">Nginx</span><span class="node-sub" data-ne="प्रोक्सी">Proxy</span></li>
+                <li class="flow-node" data-step="3" data-status-en="Node.js reads the route, queries the database, and builds a JSON response in milliseconds." data-status-ne="नोड.जेएसले रुट पढ्छ, डेटाबेस क्वेरी गर्छ र मिलिसेकेन्डमा JSON जवाफ बनाउँछ।"><span class="node-icon"><svg aria-hidden="true"><use href="#icon-node"/></svg></span><span class="node-label">Node.js</span><span class="node-sub" data-ne="लजिक">Logic</span></li>
+                <li class="flow-node" data-step="4" data-status-en="PM2 supervises the Node process, balances load across CPU cores, and restarts instantly if it fails." data-status-ne="पीएम२ले नोड प्रक्रियाको निरीक्षण गर्छ, CPU कोरहरूमा लोड बाँड्छ र बिग्रिए तुरुन्त रिस्टार्ट गर्छ।"><span class="node-icon"><svg aria-hidden="true"><use href="#icon-pm2"/></svg></span><span class="node-label">PM2</span><span class="node-sub" data-ne="निरीक्षण">Supervisor</span></li>
+                <li class="flow-node" data-step="5" data-status-en="Linux hosts every socket, byte of memory, CPU slice, and log line underneath the whole journey." data-status-ne="लिनक्सले यो सम्पूर्ण यात्राको हरेक सकेट, मेमोरी बाइट, CPU समय र लग लाइन होस्ट गर्छ।"><span class="node-icon"><svg aria-hidden="true"><use href="#icon-linux"/></svg></span><span class="node-label">Linux</span><span class="node-sub" data-ne="जग">Foundation</span></li>
+              </ol>
+            </div>
+            <p class="flow-status" id="flowStatus" aria-live="polite" data-default-en="Press replay to send a request through the stack." data-default-ne="स्ट्याकबाट अनुरोध पठाउन 'फेरि चलाउनुहोस्' थिच्नुहोस्।">Press replay to send a request through the stack.</p>
+            <ol class="flow-steps">
+              <li class="flow-step" data-step="0"><strong data-ne="१ · URL टाइप गर्नुहोस्">1 · Type the URL</strong><span data-ne="ब्राउजरले TCP कनेक्सन खोल्छ।">The browser opens a TCP connection.</span></li>
+              <li class="flow-step" data-step="1"><strong data-ne="२ · TLS ह्यान्डशेक">2 · TLS handshake</strong><span data-ne="परिचय प्रमाणित हुन्छ, गोप्य कुञ्जी बन्छ।">Identity is verified and a shared secret is created.</span></li>
+              <li class="flow-step" data-step="2"><strong data-ne="३ · एन्जिन्क्स प्राप्त गर्छ">3 · Nginx receives</strong><span data-ne="डिक्रिप्ट गर्छ, फाइल दिन्छ, API फर्वार्ड गर्छ।">Decrypts, serves files, forwards the API call.</span></li>
+              <li class="flow-step" data-step="3"><strong data-ne="४ · नोड.जेएस जवाफ दिन्छ">4 · Node.js responds</strong><span data-ne="रुट, डेटाबेस र JSON जवाफ।">Route, database query, and JSON response.</span></li>
+              <li class="flow-step" data-step="4"><strong data-ne="५ · पीएम२ हेर्छ">5 · PM2 watches</strong><span data-ne="क्र्यास भए तुरुन्त रिस्टार्ट।">Instant restart if the process crashes.</span></li>
+              <li class="flow-step" data-step="5"><strong data-ne="६ · लिनक्स होस्ट गर्छ">6 · Linux hosts</strong><span data-ne="सकेट, मेमोरी, CPU र लग।">Sockets, memory, CPU, and logs.</span></li>
+            </ol>
+          </div>
+
+          <div class="sub-section reveal">
+            <h3 data-ne="कुन तह कसले प्रयोग गर्छ?">Who uses each layer?</h3>
+            <p class="section-lead" data-ne="फरक मानिसहरू फरक तह छुन्छन्। यहाँ मानसिक नक्सा छ।">Different people touch different layers. Here is the mental map.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th scope="col" data-ne="तह">Layer</th><th scope="col" data-ne="मुख्य प्रयोगकर्ता">Primary user</th><th scope="col" data-ne="त्यहाँ के गर्छन्">What they do there</th><th scope="col" data-ne="यसलाई यसरी सोच्नुहोस्">Think of it as</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Linux</th><td data-ne="सिसएडमिन, DevOps">Sysadmin, DevOps</td><td data-ne="प्याच राख्छ, डिस्क र मेमोरी हेर्छ, फायरवाल सेट गर्छ।">Installs patches, monitors disk and memory, sets firewalls.</td><td data-ne="भवन">The building</td></tr>
+                  <tr><th scope="row">Node.js</th><td data-ne="ब्याकएन्ड डेभलपर">Backend developer</td><td data-ne="रुट, बिजनेस लजिक, डेटाबेस क्वेरी लेख्छ।">Writes routes, business logic, database queries.</td><td data-ne="शेफ">The chef</td></tr>
+                  <tr><th scope="row">Nginx</th><td data-ne="DevOps र अन्त्य प्रयोगकर्ता">DevOps + end users</td><td data-ne="ट्राफिक रुट गर्छ, एसेट दिन्छ, TLS टर्मिनेट गर्छ।">Routes traffic, serves assets, terminates TLS.</td><td data-ne="फ्रन्ट डेस्क">The front desk</td></tr>
+                  <tr><th scope="row">PM2</th><td data-ne="DevOps र अन-कल इन्जिनियर">DevOps + on-call engineer</td><td data-ne="क्र्यास रिस्टार्ट गर्छ, वर्कर क्लस्टर गर्छ, लग हेर्छ।">Restarts crashes, clusters workers, tails logs.</td><td data-ne="रात्री म्यानेजर">The night manager</td></tr>
+                  <tr><th scope="row">TLS</th><td data-ne="अन्त्य प्रयोगकर्ता र सुरक्षा टिम">End users + security team</td><td data-ne="परिचय प्रमाणित गर्छ र हरेक बाइट इन्क्रिप्ट गर्छ।">Validates identity and encrypts every byte.</td><td data-ne="बन्द खाम">The sealed envelope</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="sub-section stack-section reveal">
+            <h3 data-ne="तहको केक">The layer cake</h3>
+            <p class="section-lead" data-ne="तलबाट माथि पढ्नुहोस् — हरेक तहले केवल छेउछाउसँग मात्र कुरा गर्छ।">Read bottom to top — each layer only talks to its neighbours.</p>
+            <div class="stack-graphic" role="img" aria-label="Stacked architecture diagram from Linux at the bottom to the visitor at the top" data-ne-aria-label="तहबद्ध आर्किटेक्चर चित्र: तल लिनक्सदेखि माथि आगन्तुकसम्म">
+              <div class="stack-layer stack-top"><span class="stack-badge"><svg aria-hidden="true"><use href="#icon-user"/></svg></span><span data-ne="आगन्तुक / ब्राउजर">Visitor / browser</span></div>
+              <div class="stack-layer stack-tls"><span class="stack-badge"><svg aria-hidden="true"><use href="#icon-lock"/></svg></span><span data-ne="TLS — इन्क्रिप्टेड च्यानल">TLS — encrypted channel</span></div>
+              <div class="stack-layer stack-nginx"><span class="stack-badge"><svg aria-hidden="true"><use href="#icon-nginx"/></svg></span><span data-ne="एन्जिन्क्स — रिभर्स प्रोक्सी">Nginx — reverse proxy</span></div>
+              <div class="stack-layer stack-node"><span class="stack-badge"><svg aria-hidden="true"><use href="#icon-node"/></svg></span><span data-ne="नोड.जेएस — एप्लिकेसन">Node.js — application</span></div>
+              <div class="stack-layer stack-pm2"><span class="stack-badge"><svg aria-hidden="true"><use href="#icon-pm2"/></svg></span><span data-ne="पीएम२ — निरीक्षण">PM2 — supervision</span></div>
+              <div class="stack-layer stack-linux"><span class="stack-badge"><svg aria-hidden="true"><use href="#icon-linux"/></svg></span><span data-ne="लिनक्स — OS र हार्डवेयर">Linux — OS &amp; hardware</span></div>
+            </div>
+          </div>
+        </section>
+        <section class="lab reveal" id="lab" data-section-id="lab">
+          <div class="section-head">
+            <p class="section-kicker" data-ne="हातमा काम">Hands on</p>
+            <h2 data-ne="आफैं सानो संस्करण बनाउनुहोस्">Build the tiny version yourself</h2>
+            <p class="section-lead" data-ne="पाँच छोटा स्निपेट। क्रममा कपी गरेर एउटै मेसिनमा पूरा स्ट्याक बनाउनुहोस्।">Five short snippets. Copy them in order and you have the whole stack on one machine.</p>
+          </div>
+          <div class="code-grid">
+            <article class="code-card">
+              <div class="code-card-head"><span class="code-title"><span class="code-index">1</span><span data-ne="न्यूनतम नोड.जेएस API">A minimal Node.js API</span></span><button class="copy-btn" type="button" aria-label="Copy code" data-ne-aria-label="कोड कपी गर्नुहोस्"><svg aria-hidden="true"><use href="#icon-copy"/></svg><span class="copy-label" data-copy-en="Copy" data-copy-ne="कपी गर्नुहोस्">Copy</span></button></div>
+              <pre class="code-block"><code><span class="token keyword">const</span> http = <span class="token function">require</span>(<span class="token string">'http'</span>);
+
+<span class="token keyword">const</span> server = http.<span class="token function">createServer</span>((req, res) =&gt; {
+  res.<span class="token function">writeHead</span>(<span class="token number">200</span>, { <span class="token string">'Content-Type'</span>: <span class="token string">'application/json'</span> });
+  res.<span class="token function">end</span>(JSON.<span class="token function">stringify</span>({ ok: <span class="token boolean">true</span>, layer: <span class="token string">'node.js'</span> }));
+});
+
+server.<span class="token function">listen</span>(<span class="token number">3000</span>, <span class="token string">'127.0.0.1'</span>, () =&gt; {
+  console.<span class="token function">log</span>(<span class="token string">'Node listening on 127.0.0.1:3000'</span>);
+});</code></pre>
+            </article>
+            <article class="code-card">
+              <div class="code-card-head"><span class="code-title"><span class="code-index">2</span><span data-ne="पीएम२ ecosystem फाइल">PM2 ecosystem file</span></span><button class="copy-btn" type="button" aria-label="Copy code" data-ne-aria-label="कोड कपी गर्नुहोस्"><svg aria-hidden="true"><use href="#icon-copy"/></svg><span class="copy-label" data-copy-en="Copy" data-copy-ne="कपी गर्नुहोस्">Copy</span></button></div>
+              <pre class="code-block"><code><span class="token comment">// ecosystem.config.js</span>
+module.<span class="token property">exports</span> = {
+  <span class="token property">apps</span>: [{
+    <span class="token property">name</span>: <span class="token string">'api'</span>,
+    <span class="token property">script</span>: <span class="token string">'server.js'</span>,
+    <span class="token property">instances</span>: <span class="token string">'max'</span>,
+    <span class="token property">exec_mode</span>: <span class="token string">'cluster'</span>,
+    <span class="token property">max_memory_restart</span>: <span class="token string">'200M'</span>
+  }]
+};</code></pre>
+            </article>
+            <article class="code-card">
+              <div class="code-card-head"><span class="code-title"><span class="code-index">3</span><span data-ne="एन्जिन्क्स रिभर्स प्रोक्सी">Nginx reverse proxy</span></span><button class="copy-btn" type="button" aria-label="Copy code" data-ne-aria-label="कोड कपी गर्नुहोस्"><svg aria-hidden="true"><use href="#icon-copy"/></svg><span class="copy-label" data-copy-en="Copy" data-copy-ne="कपी गर्नुहोस्">Copy</span></button></div>
+              <pre class="code-block"><code><span class="token comment"># /etc/nginx/sites-available/example.com</span>
+<span class="token keyword">server</span> {
+    listen <span class="token number">443</span> ssl;
+    server_name example.com www.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/example.com/privkey.pem;
+
+    location <span class="token operator">/</span> {
+        root /var/www/example.com;
+        try_files $uri $uri/ <span class="token operator">=</span><span class="token number">404</span>;
+    }
+
+    location <span class="token operator">/</span>api<span class="token operator">/</span> {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+}</code></pre>
+            </article>
+            <article class="code-card">
+              <div class="code-card-head"><span class="code-title"><span class="code-index">4</span><span data-ne="Certbot सँग TLS">TLS with Certbot</span></span><button class="copy-btn" type="button" aria-label="Copy code" data-ne-aria-label="कोड कपी गर्नुहोस्"><svg aria-hidden="true"><use href="#icon-copy"/></svg><span class="copy-label" data-copy-en="Copy" data-copy-ne="कपी गर्नुहोस्">Copy</span></button></div>
+              <pre class="code-block"><code><span class="token comment"># Get a free certificate from Let's Encrypt</span>
+sudo apt install certbot python3-certbot-nginx
+sudo certbot --nginx -d example.com -d www.example.com
+
+<span class="token comment"># Certbot installs a renewal timer. Test it:</span>
+sudo certbot renew --dry-run
+
+<span class="token comment"># Apply config changes safely</span>
+sudo nginx -t &amp;&amp; sudo systemctl reload nginx</code></pre>
+            </article>
+            <article class="code-card">
+              <div class="code-card-head"><span class="code-title"><span class="code-index">5</span><span data-ne="लिनक्स हेल्थ चेक">Linux health check</span></span><button class="copy-btn" type="button" aria-label="Copy code" data-ne-aria-label="कोड कपी गर्नुहोस्"><svg aria-hidden="true"><use href="#icon-copy"/></svg><span class="copy-label" data-copy-en="Copy" data-copy-ne="कपी गर्नुहोस्">Copy</span></button></div>
+              <pre class="code-block"><code><span class="token comment"># What is running, and is it healthy?</span>
+pm2 status
+pm2 logs api --lines 50
+
+<span class="token comment"># Who is listening on port 3000?</span>
+sudo ss -tulpn | grep 3000
+
+<span class="token comment"># Memory, disk, and the Nginx service</span>
+free -h
+df -h
+systemctl status nginx</code></pre>
+            </article>
+          </div>
+          <div class="callout tip reveal"><span class="callout-icon"><svg aria-hidden="true"><use href="#icon-bulb"/></svg></span><div><strong data-ne="व्यावहारिक सुझाव">Pro tip</strong><p data-ne="क्लिक गर्दै गर्दा <code>pm2 logs</code> चलाउनुहोस्। लगहरू वास्तविक समयमा देखिनुले स्ट्याक बुझ्न सजिलो हुन्छ।" data-ne-html="क्लिक गर्दै गर्दा <code>pm2 logs</code> चलाउनुहोस्। लगहरू वास्तविक समयमा देखिनुले स्ट्याक बुझ्न सजिलो हुन्छ।">Run <code>pm2 logs</code> while you click around. Seeing logs appear in real time makes the stack click.</p></div></div>
+        </section>
+
+        <section class="advanced reveal" id="advanced" data-section-id="advanced">
+          <div class="section-head">
+            <p class="section-kicker" data-ne="गहिरो जान">Going deeper</p>
+            <h2 data-ne="जब केहि बिग्रिन्छ (र छिटो डिबग कसरी गर्ने)">When things go wrong (and how to debug fast)</h2>
+            <p class="section-lead" data-ne="आत्तिनुको सट्टा शान्त चेकलिस्ट।">A calm checklist instead of panic.</p>
+          </div>
+          <div class="checklist">
+            <article class="check-item reveal"><span class="check-icon"><svg aria-hidden="true"><use href="#icon-warning"/></svg></span><div><h3 data-ne="५०२ ब्याड गेटवे">502 Bad Gateway</h3><p data-ne="एन्जिन्क्स नोड.जेएससम्म पुग्न सक्दैन। पोर्ट, पीएम२ स्टेटस र फायरवाल जाँच गर्नुहोस्।">Nginx cannot reach Node.js. Check the port, PM2 status, and firewall.</p></div></article>
+            <article class="check-item reveal"><span class="check-icon"><svg aria-hidden="true"><use href="#icon-lock"/></svg></span><div><h3 data-ne="साइटले 'असुरक्षित' भन्छ">Site says 'Not secure'</h3><p data-ne="प्रमाणपत्र म्याद सकिएको वा होस्टनेम नमिलेको। Certbot ले नवीकरण गरेर एन्जिन्क्स रिलोड गर्नुहोस्।">Certificate expired or hostname mismatch. Renew with Certbot and reload Nginx.</p></div></article>
+            <article class="check-item reveal"><span class="check-icon"><svg aria-hidden="true"><use href="#icon-server"/></svg></span><div><h3 data-ne="उच्च मेमोरी">High memory</h3><p data-ne="pm2 monit प्रयोग गर्नुहोस्, त्यसपछि max_memory_restart सेट गर्नुहोस् ताकि लिकले मेसिन नढालोस्।">Use pm2 monit, then set max_memory_restart so a leak cannot take down the box.</p></div></article>
+            <article class="check-item reveal"><span class="check-icon"><svg aria-hidden="true"><use href="#icon-clock"/></svg></span><div><h3 data-ne="ढिलो पहिलो पेन्ट">Slow first paint</h3><p data-ne="एन्जिन्क्सलाई स्थिर एसेट gzip/brotli गर्न दिनुहोस् र लामो क्यास हेडर थप्नुहोस्। नोड.जेएसलाई छवि दिन नदिनुहोस्।">Let Nginx gzip/brotli static assets and add long cache headers. Do not make Node.js serve images.</p></div></article>
+          </div>
+          <div class="callout key reveal"><span class="callout-icon"><svg aria-hidden="true"><use href="#icon-rocket"/></svg></span><div><strong data-ne="बिना डाउनटाइम डिप्लोय">Zero-downtime deploy</strong><p data-ne="pm2 reload ecosystem.config.js ले वर्करहरू एक-एक गरेर रिस्टार्ट गर्छ। यसबीच एन्जिन्क्सले सेवा जारी राख्छ।"><code>pm2 reload ecosystem.config.js</code> restarts workers one by one. Nginx keeps serving while it happens.</p></div></div>
+        </section>
+
+        <section class="cheatsheet reveal" id="cheatsheet" data-section-id="cheatsheet">
+          <div class="section-head">
+            <p class="section-kicker" data-ne="छिटो सन्दर्भ">Quick reference</p>
+            <h2 data-ne="चिट शिट: पूरा स्ट्याक एउटै तालिकामा">Cheat sheet: the whole stack in one table</h2>
+            <p class="section-lead" data-ne="टर्मिनलको छेउमा यसलाई टाँस्नुहोस्।">Pin this next to your terminal.</p>
+          </div>
+          <div class="table-wrap">
+            <table class="cheat-table">
+              <thead><tr><th scope="col" data-ne="तह">Layer</th><th scope="col" data-ne="मुख्य शब्द">Keyword</th><th scope="col" data-ne="प्रयोग गर्ने कमान्ड">Go-to command</th><th scope="col" data-ne="यसरी सम्झनुहोस्">Remember it as</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Linux</th><td data-ne="कर्नेल, प्रक्रिया">kernel, processes</td><td><code>systemctl status nginx</code></td><td data-ne="भवन">the building</td></tr>
+                <tr><th scope="row">Node.js</th><td data-ne="रनटाइम, इभेन्ट लूप">runtime, event loop</td><td><code>node server.js</code></td><td data-ne="शेफ">the chef</td></tr>
+                <tr><th scope="row">Nginx</th><td data-ne="प्रोक्सी, TLS टर्मिनेशन">proxy, TLS termination</td><td><code>nginx -t</code></td><td data-ne="फ्रन्ट डेस्क">the front desk</td></tr>
+                <tr><th scope="row">PM2</th><td data-ne="डेमन, क्लस्टर">daemon, cluster</td><td><code>pm2 status</code></td><td data-ne="रात्री म्यानेजर">the night manager</td></tr>
+                <tr><th scope="row">TLS</th><td data-ne="प्रमाणपत्र, ह्यान्डशेक">certificate, handshake</td><td><code>certbot renew --dry-run</code></td><td data-ne="बन्द खाम">the sealed envelope</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="closing reveal">
+            <span class="closing-icon"><svg aria-hidden="true"><use href="#icon-check"/></svg></span>
+            <p data-ne="अब तपाईंसँग नक्सा छ। अर्को पटक डिप्लोय गर्दा कुन तह बोलिरहेको छ भनेर ठ्याक्कै थाहा हुनेछ।">You now have the map. The next time you deploy, you will know exactly which layer is speaking.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <a class="brand footer-brand" href="#top"><span class="brand-mark"><svg aria-hidden="true"><use href="#icon-server"/></svg></span><span class="brand-name">Stack Atlas</span></a>
+      <p data-ne=" 'किन?' भनेर सोध्ने सिकारुहरूका लागि — Stack Atlas।">Made for learners who ask 'why?' — Stack Atlas.</p>
+      <p class="footer-meta"><span>English</span><span aria-hidden="true">·</span><span data-ne="नेपाली">नेपाली</span><span aria-hidden="true">·</span><span data-ne="१२ मिनेट पढाइ">12 min read</span></p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
